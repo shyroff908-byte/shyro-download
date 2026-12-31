@@ -6,6 +6,11 @@ const net = require('net');
 const app = express();
 const PORT = process.env.PORT || 3000;
 app.use(express.json({ limit: '16kb' }));
+// SEO files with correct content types
+app.get('/robots.txt', (req, res) => res.type('text/plain').sendFile(path.join(__dirname, 'public', 'robots.txt')));
+app.get('/sitemap.xml', (req, res) => res.type('application/xml').sendFile(path.join(__dirname, 'public', 'sitemap.xml')));
+app.get('/favicon.svg', (req, res) => res.type('image/svg+xml').sendFile(path.join(__dirname, 'public', 'favicon.svg')));
+app.get('/og-image.svg', (req, res) => res.type('image/svg+xml').sendFile(path.join(__dirname, 'public', 'og-image.svg')));
 app.use(express.static(path.join(__dirname, 'public')));
 
 const UA = 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36';
