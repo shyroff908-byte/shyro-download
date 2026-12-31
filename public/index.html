@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shyro Download - Download Reels, Videos, DP and Thumbnails</title>
+<meta name="description" content="Paste a public link and download reels, videos, DP, thumbnails and songs in seconds. Instagram, Facebook, TikTok, YouTube, Pinterest, X, Telegram and WhatsApp Channels. Free, no login, no watermark.">
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{background:#eefaf3;color:#0b2e1f}
+.hero{background:linear-gradient(135deg,#052e22,#0a5c3f);color:#fff;padding:28px 20px 90px}
+.top{display:flex;align-items:center;gap:10px;max-width:760px;margin:auto}
+.logo{width:44px;height:44px;border-radius:50%;background:#b6f09c;color:#052e22;display:grid;place-items:center;font-weight:900;font-size:22px}
+.top b{font-size:22px}.top span{color:#b6f09c}
+.hero h1{max-width:760px;margin:34px auto 10px;font-size:clamp(34px,7vw,56px);line-height:1.05;text-align:left}
+.hero h1 u{text-decoration-color:#b6f09c;text-underline-offset:6px}
+.hero p{max-width:760px;margin:auto;color:#d7f5e3;font-size:17px}
+.pills{max-width:760px;margin:24px auto 0;display:flex;flex-wrap:wrap;gap:10px}
+.pill{border:2px solid #ffffff55;background:transparent;color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;cursor:pointer}
+.pill.on{background:#b6f09c;color:#052e22;border-color:#b6f09c}
+.wrap{max-width:760px;margin:-64px auto 40px;padding:0 16px}
+.card{background:#fff;border-radius:24px;box-shadow:0 18px 50px #052e2233;padding:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 100%;padding:16px;border:2px solid #cdeeda;border-radius:999px;font-size:16px;outline:none}
+input:focus{border-color:#0a5c3f}
+button.act{flex:1;padding:16px;border:0;border-radius:999px;font-size:17px;font-weight:800;cursor:pointer}
+#paste{background:#e3f7ea;color:#0a5c3f}
+#go{background:#0a5c3f;color:#fff}
+.note{text-align:center;color:#5b7a6a;margin-top:14px;font-size:14px}
+.err{display:none;background:#ffe9ec;color:#c81e3a;padding:14px;border-radius:14px;margin-top:14px;text-align:center;font-weight:600}
+.result{display:none;margin-top:22px}
+.player{border-radius:22px;overflow:hidden;background:#000}
+video,img.media{width:100%;max-height:70vh;display:block;background:#000}
+audio.media{width:100%;display:block;padding:28px 16px;background:#052e22}
+#dlthumb{display:none;text-align:center;background:#e3f7ea;color:#0a5c3f;text-decoration:none;padding:15px;border-radius:999px;font-size:16px;font-weight:800;margin-top:10px}
+.badge{display:inline-block;background:#e3f7ea;color:#0a5c3f;font-weight:800;padding:7px 14px;border-radius:999px;margin:14px 0}
+#dl{display:block;text-align:center;background:#0a5c3f;color:#fff;text-decoration:none;padding:17px;border-radius:999px;font-size:18px;font-weight:800}
+section{max-width:760px;margin:34px auto;padding:0 16px}
+section h2{font-size:26px;margin-bottom:14px}
+.steps{display:grid;gap:12px}
+.step{background:#fff;border-radius:18px;padding:18px;display:flex;gap:14px}
+.num{width:36px;height:36px;flex:0 0 36px;border-radius:50%;background:#0a5c3f;color:#b6f09c;display:grid;place-items:center;font-weight:900}
+.why{background:#052e22;color:#eafff2;border-radius:24px;padding:24px}
+details{background:#fff;border-radius:16px;padding:16px 18px;margin-bottom:10px}
+summary{font-weight:800;cursor:pointer}
+footer{text-align:center;color:#5b7a6a;padding:30px 16px;font-size:14px}
+.spin{display:none;text-align:center;padding:18px;font-weight:700;color:#0a5c3f}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="top"><div class="logo">S</div><b>Shyro <span>Download</span></b></div>
+  <h1>Paste link.<br>Get the video in <u>seconds</u>.</h1>
+  <p>Download public Reels, Shorts, videos, images, DP and thumbnails from Instagram, Facebook, TikTok, YouTube, Pinterest, X, Telegram and WhatsApp Channels. Free, no login, no watermark.</p>
+  <div class="pills" id="pills"></div>
+</header>
+
+<main class="wrap">
+  <div class="card">
+    <div class="row">
+      <input id="link" type="text" placeholder="Paste your link here">
+      <button class="act" id="paste">Paste</button>
+      <button class="act" id="go">Download</button>
+    </div>
+    <p class="note">Only <b>public</b> videos, images, DP and songs can be downloaded. Stories, highlights and private/login-only content will not work. Tip: type a username to get its DP.</p>
+    <div class="err" id="err"></div>
+    <div class="spin" id="spin">Finding your video…</div>
+    <div class="result" id="result">
+      <div class="player" id="player"></div>
+      <span class="badge" id="badge"></span>
+      <a id="dl" href="#" download>⬇ Download video</a>
+      <a id="dlthumb" href="#" download>⬇ Download thumbnail</a>
+    </div>
+  </div>
+</main>
+
+<section>
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><div><b>Copy the link</b><br>Open the reel or video and copy its link.</div></div>
+    <div class="step"><div class="num">2</div><div><b>Paste it here</b><br>Paste the link above and press Download.</div></div>
+    <div class="step"><div class="num">3</div><div><b>Save the video</b><br>Use the Download button, or the three dots on the player.</div></div>
+  </div>
+</section>
+
+<section><div class="why">
+  <h2>Why Shyro Download</h2>
+  <p>All platforms in one place — reels, videos, DP, thumbnails and songs. Best quality automatic, no login and no watermark. Just paste and save.</p>
+</div></section>
+
+<section>
+  <h2>Questions and answers</h2>
+  <details><summary>Does it work for YouTube Shorts?</summary><p>Yes, paste a Shorts or normal YouTube link. You also get a thumbnail download button.</p></details>
+  <details><summary>How do I download a DP?</summary><p>Paste a profile or channel link, or select a platform and type the username. Works for Instagram, TikTok, YouTube, X, Facebook, Telegram and WhatsApp Channels.</p></details>
+  <details><summary>Can I download stories, highlights or WhatsApp DP?</summary><p>No. Stories and highlights need login, and WhatsApp keeps personal DP private. Only public content works.</p></details>
+  <details><summary>Why did my link not work?</summary><p>Only public content works. Private or login-only videos cannot be downloaded.</p></details>
+  <details><summary>Is it free?</summary><p>Yes, free with no login.</p></details>
+  <details><summary>Can I download anything?</summary><p>Only download your own content or content you have permission to use. Respect creators' rights.</p></details>
+</section>
+
+<footer>Shyro Download is not affiliated with Instagram, Facebook, TikTok, YouTube, Pinterest, X, Telegram or WhatsApp.</footer>
+
+<script>
+const platforms=['Instagram','Facebook','TikTok','YouTube','Pinterest','X','Telegram','WhatsApp'];
+const hints={Instagram:'Paste Reel link, profile link, or type username for DP',Facebook:'Paste Facebook video, Reel or page link',TikTok:'Paste TikTok video link, or type username for DP',YouTube:'Paste YouTube video, Shorts or channel link',Pinterest:'Paste Pinterest Pin link',X:'Paste X post or profile link, or type username for DP',Telegram:'Paste Telegram channel link for DP, or post link',WhatsApp:'Paste WhatsApp Channel link for channel DP'};
+let current='Instagram';
+const pills=document.getElementById('pills'), link=document.getElementById('link');
+platforms.forEach(p=>{const b=document.createElement('button');b.className='pill'+(p===current?' on':'');b.textContent=p;
+ b.onclick=()=>{current=p;document.querySelectorAll('.pill').forEach(x=>x.classList.toggle('on',x.textContent===p));link.placeholder=hints[p];};
+ pills.appendChild(b);});
+link.placeholder=hints[current];
+document.getElementById('paste').onclick=async()=>{try{link.value=await navigator.clipboard.readText();}catch(e){link.focus();}};
+const err=document.getElementById('err'),spin=document.getElementById('spin'),result=document.getElementById('result');
+document.getElementById('go').onclick=async()=>{
+  err.style.display='none';result.style.display='none';
+  if(!link.value.trim()){err.textContent='Paste a link first.';err.style.display='block';return;}
+  spin.style.display='block';
+  try{
+    const r=await fetch('/api/find',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:link.value.trim(),platform:current})});
+    const j=await r.json();
+    if(!r.ok||!j.ok) throw new Error(j.error||'Video not found.');
+    const player=document.getElementById('player');
+    player.innerHTML=j.type==='image'
+      ? '<img class="media" src="'+j.mediaUrl+'" alt="">'
+      : j.type==='audio'
+      ? '<audio class="media" controls src="'+j.mediaUrl+'"></audio>'
+      : '<video controls playsinline '+(j.thumbnail?'poster="'+j.thumbnail+'"':'')+' src="'+j.mediaUrl+'"></video>';
+    document.getElementById('badge').textContent=j.platform+(j.kind?' • '+j.kind:'');
+    const dl=document.getElementById('dl');
+    dl.href='/api/download?url='+encodeURIComponent(j.mediaUrl)+'&name='+encodeURIComponent((j.title||'shyro-download').slice(0,50));
+    dl.textContent=j.type==='image'?'⬇ Download image':j.type==='audio'?'⬇ Download song':'⬇ Download video';
+    const dt=document.getElementById('dlthumb');
+    if(j.thumbnail&&j.thumbnail!==j.mediaUrl){dt.href='/api/download?url='+encodeURIComponent(j.thumbnail)+'&name=thumbnail';dt.style.display='block';}else{dt.style.display='none';}
+    result.style.display='block';
+    result.scrollIntoView({behavior:'smooth'});
+  }catch(e){err.textContent=e.message;err.style.display='block';}
+  spin.style.display='none';
+};
+link.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('go').click();});
+</script>
+</body>
+</html>

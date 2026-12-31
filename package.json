@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2"},"description":"Shyro Download - simple reel and shorts downloader","engines":{"node":">=18"},"main":"server.js","name":"shyro-download","scripts":{"start":"node server.js"},"version":"1.0.0"}
