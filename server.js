@@ -127,10 +127,86 @@ async function resolveYouTube(link) {
   const formats = (j && j.streamingData && j.streamingData.formats) || [];
   const best = formats.filter(f => f.url).sort((a, b) => (b.height || 0) - (a.height || 0))[0];
   if (!best) {
+    try { return await resolveViaCobalt(link, 'YouTube'); } catch { /* thumbnail below */ }
     // Video blocked, but the thumbnail is public — give that honestly
     return { mediaUrl: thumbnail, title: 'YouTube thumbnail (video blocked right now, try again later)', thumbnail, type: 'image', kind: 'Thumbnail' };
   }
   return { mediaUrl: best.url, title: (j.videoDetails && j.videoDetails.title) || 'YouTube video', thumbnail, type: 'video' };
+}
+
+// Cobalt community instances (no-token ones first; verified 2026-12-31 with a real
+// public Instagram reel returning a cdninstagram MP4). Instances rotate/go
+// auth-gated often, so try several with a short timeout each.
+const COBALT_INSTANCES = [
+  'https://api.cobalt.liubquanti.click',
+  'https://rue-cobalt.xenon.zone',
+  'https://cobaltapi.squair.xyz',
+  'https://cobaltapi.kittycat.boo',
+  'https://lime.clxxped.lol',
+  'https://nuko-c.meowing.de',
+  'https://api.qwkuns.me',
+  'https://cobaltapi.cjs.nz'
+];
+async function resolveViaCobalt(link, platform) {
+  for (const base of COBALT_INSTANCES) {
+    try {
+      const r = await safeFetch(base + '/', {
+        method: 'POST',
+        signal: AbortSignal.timeout(9000),
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: link })
+      });
+      const j = await r.json().catch(() => null);
+      if (!j) continue;
+      const pick = j.status === 'picker' && Array.isArray(j.picker)
+        ? (j.picker.find(p => p.type === 'video') || j.picker[0]) : null;
+      const media = j.url || (pick && pick.url);
+      if (media && /^https:\/\//.test(media)) {
+        const isImg = /\.(jpg|jpeg|png|webp)(\?|$)/i.test(media) || (pick && pick.type === 'photo');
+        return {
+          mediaUrl: media,
+          title: platform + (isImg ? ' photo' : ' video'),
+          thumbnail: (pick && pick.thumb) || null,
+          type: isImg ? 'image' : 'video'
+        };
+      }
+    } catch { /* try next instance */ }
+  }
+  throw new Error('cobalt-failed');
+}
+
+// Scrape with several user-agents + Instagram embed page; Instagram often
+// login-walls datacenter IPs, so this is only the first attempt.
+async function resolveInstagram(link) {
+  const shortcode = (link.match(/\/(?:reel|reels|p|tv)\/([\w-]+)/) || [])[1];
+  const attempts = [
+    link,
+    ...(shortcode ? [
+      `https://www.instagram.com/reel/${shortcode}/embed/captioned/`,
+      `https://www.instagram.com/p/${shortcode}/embed/`
+    ] : [])
+  ];
+  const uas = [
+    'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)',
+    'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    UA
+  ];
+  try { return await resolveViaCobalt(link, 'Instagram'); } catch { /* scrape below */ }
+  for (const u of attempts) {
+    for (const ua of uas) {
+      try {
+        const r = await safeFetch(u, { signal: AbortSignal.timeout(8000), headers: { 'User-Agent': ua } });
+        const html = await r.text();
+        const video = meta(html, 'og:video:secure_url') || meta(html, 'og:video:url') || meta(html, 'og:video') ||
+          (html.match(/"video_url"\s*:\s*"([^"]+)"/) || [])[1] ||
+          (html.match(/https:\\\/\\\/[^"']+?\.mp4[^"']*/) || [])[0];
+        if (video) {
+          return { mediaUrl: unescapeHtml(video), title: meta(html, 'og:title') || 'Instagram video', thumbnail: meta(html, 'og:image'), type: 'video' };
+        }
+      } catch { /* next */ }
+    }
+  }
+  throw new Error('Video not found. Only public videos work — private or login-only content will not.');
 }
 
 async function resolveByScrape(link, platform) {
@@ -212,18 +288,19 @@ async function resolveLink(link, hintPlatform) {
     return { platform, ...(await resolveYouTube(link)) };
   }
   if (platform === 'Instagram') {
-    if (/^\/(reel|reels|p|tv)\//.test(p)) return { platform, ...(await resolveByScrape(link, platform)) };
+    if (/^\/(reel|reels|p|tv)\//.test(p)) return { platform, ...(await resolveInstagram(link)) };
     if (/^\/[\w.\-]+\/?$/.test(p)) return { platform, ...(await resolveDP(link, platform, p)) };
     return { platform, ...(await resolveByScrape(link, platform)) };
   }
   if (platform === 'X') {
-    if (/\/status\//.test(p)) return { platform, ...(await resolveByScrape(link, platform)) };
+    if (/\/status\//.test(p)) { try { return { platform, ...(await resolveByScrape(link, platform)) }; } catch { return { platform, ...(await resolveViaCobalt(link, platform)) }; } }
     if (/^\/[\w\-]+\/?$/.test(p)) return { platform, ...(await xDP(cleanUser(p))) };
     return { platform, ...(await resolveByScrape(link, platform)) };
   }
   if (platform === 'Facebook') {
     if (/\/(videos?|reel|watch|share|photo|posts?)/.test(p) || url.hostname.includes('fb.watch')) {
-      return { platform, ...(await resolveByScrape(link, platform)) };
+      try { return { platform, ...(await resolveByScrape(link, platform)) }; }
+      catch { return { platform, ...(await resolveViaCobalt(link, platform)) }; }
     }
     return { platform, ...(await resolveDP(link, platform, 'Facebook page')) };
   }
@@ -245,7 +322,7 @@ app.post('/api/find', async (req, res) => {
 });
 
 // Download proxy so the file saves directly (three-dot / Download button)
-const MEDIA_HOSTS = /(cdninstagram\.com|fbcdn\.net|googlevideo\.com|tiktokcdn|tikwm\.com|pinimg\.com|twimg\.com|ytimg\.com|telesco\.pe|telegram\.org|whatsapp\.net|graph\.facebook\.com|unavatar\.io)$/i;
+const MEDIA_HOSTS = /(cdninstagram\.com|fbcdn\.net|googlevideo\.com|tiktokcdn|tikwm\.com|pinimg\.com|twimg\.com|ytimg\.com|telesco\.pe|telegram\.org|whatsapp\.net|graph\.facebook\.com|unavatar\.io|xenon\.zone|liubquanti\.click|squair\.xyz|kittycat\.boo|clxxped\.lol|meowing\.de|qwkuns\.me|cjs\.nz)$/i;
 app.get('/api/download', async (req, res) => {
   try {
     const target = String(req.query.url || '');
